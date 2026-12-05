@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English with Amanda</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--text:#1f1e1c;--muted:#6b6a65;--line:#e4e2da;--accent:#2f5bd3;--yellow:#fac775;--yellow-line:#ba7517;--yellow-text:#412402;--ok:#1d7a4e;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#21201e;--text:#eeede8;--muted:#a3a19a;--line:#34332f;--accent:#7fa2ff;--ok:#5dca95;--bad:#f08b84}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 4px;font-weight:600}
+h2{font-size:18px;margin:28px 0 10px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tab{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:15px;cursor:pointer}
+.tab.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.flash .side{font-size:13px;color:var(--muted);margin-bottom:8px}
+.flash .front{font-size:18px;font-weight:600}
+.flash .back{font-size:16px}
+.flash .back b{display:block;font-size:18px;margin-bottom:8px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button.btn{padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:15px;cursor:pointer;min-height:44px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.n{font-size:13px;color:var(--muted);margin:0 0 6px}
+.q p{margin:0 0 10px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:15px;line-height:1.4;cursor:pointer}
+.opt.sel{background:var(--yellow);border:2px solid var(--yellow-line);color:var(--yellow-text);font-weight:600}
+.opt.right{background:#d8f0e3;border:2px solid var(--ok);color:#0b3d24}
+.opt.wrong{background:#fbe0de;border:2px solid var(--bad);color:#5c1410}
+.exp{font-size:14px;color:var(--muted);margin-top:4px}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:15px/1.5 inherit}
+.score{font-size:20px;font-weight:600;text-align:center;margin:8px 0}
+.hide{display:none}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>English with Amanda</h1>
+<p class="sub">Daily lessons: flashcards, mini quiz and writing.</p>
+<select id="lessonSel" aria-label="Choose a lesson"></select>
+<div class="tabs">
+<button class="tab on" data-t="cards">Flashcards</button>
+<button class="tab" data-t="quiz">Mini quiz</button>
+</div>
+
+<section id="cards">
+<div class="card flash" id="flash" role="button" tabindex="0" aria-label="Flip card">
+<div class="side" id="fSide">Card 1 of 7 · tap to flip</div>
+<div id="fBody"></div>
+</div>
+<div class="nav">
+<button class="btn" id="prev">← Previous</button>
+<button class="btn" id="next">Next →</button>
+</div>
+</section>
+
+<section id="quiz" class="hide">
+<div id="qList"></div>
+<div class="card">
+<div class="n">Writing</div>
+<p id="wPrompt"></p>
+<textarea id="wText" placeholder="Write your answer here..."></textarea>
+</div>
+<button class="btn primary" id="check">Check my answers</button>
+<div id="qErr" class="err"></div>
+<div id="result" class="hide">
+<div class="score" id="score"></div>
+<button class="btn primary" id="copy">Copy answers for Claude</button>
+<p class="sub" id="copyMsg" style="text-align:center;margin-top:8px">Then paste them in the chat with Claude.</p>
+</div>
+</section>
+</main>
+
+<script>
+const LESSONS=[
+{date:"2026-12-05",title:"Small talk and natural expressions",
+cards:[
+{f:"Someone asks \"How's it going?\" What's the most natural reply?",a:"Pretty good, thanks! Busy week, though. How about you?",e:"Pattern: answer + small detail + question back. \"I am fine, thank you, and you?\" sounds translated."},
+{f:"How do you say \"de nada\" naturally?",a:"Anytime! / No worries! / Happy to help!",e:"\"Nothing!\" is a literal translation. \"It's all good!\" works with close colleagues."},
+{f:"What does \"though\" mean at the end of a sentence?",a:"A soft \"mas\" / \"porém\"",e:"\"The test worked. The sample was small, though.\" At the start, use \"although\" (more formal)."},
+{f:"\"I'm looking forward to ___ you.\"",a:"seeing",e:"In \"look forward to\", \"to\" is a preposition, so the verb takes -ing."},
+{f:"\"How ___ your weekend?\" — \"It ___ great!\"",a:"was / was",e:"The weekend is finished, so use the past simple."},
+{f:"What does \"Let's catch up next week\" mean?",a:"Let's talk and update each other",e:"Very common at work: conversar e colocar o papo em dia."},
+{f:"AT or IN? \"___ the end of the experiment, we compared the groups.\"",a:"At",e:"\"At the end (of something)\" = no final de algo. \"In the end\" = no fim das contas."}
+],
+quiz:[
+{p:"\"How ___ the conference last week?\" — \"It ___ amazing! I met a lot of people.\"",o:["is / is","was / was","has been / was","were / were"],c:1,e:"\"Last week\" is a finished time: past simple, was / was. \"Were\" is for you, we and they."},
+{p:"Which sentence is correct?",o:["I'm looking forward to see you at the event.","I'm looking forward to seeing you at the event.","I'm looking forward see you at the event.","I'm looking forward to saw you at the event."],c:1,e:"\"To\" is a preposition here, so the verb takes -ing: looking forward to seeing."},
+{p:"\"Thanks so much for your help with the dashboard!\" The most natural reply:",o:["Nothing!","Don't worry, it was nothing of.","Anytime! Happy to help.","You're welcome of it."],c:2,e:"\"Anytime! Happy to help.\" is natural. \"Nothing!\" is a literal translation of \"de nada\"."},
+{p:"Which question is correct?",o:["you will join us for drinks after the meeting?","You will join us for drinks after the meeting?","Will you join us for drinks after the meeting?","Will join you us for drinks after the meeting?"],c:2,e:"Question order: Will + subject + verb. Start with a capital letter."}
+],
+w:"At a marketing event, someone asks: \"So, what are you working on these days?\" Answer in 3–4 sentences. Mention a bias or an experiment you find interesting (anchoring, loss aversion, an A/B test...) and use \"though\" once."}
+];
+
+const sel=document.getElementById('lessonSel');
+LESSONS.forEach((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=l.date+" — "+l.title;sel.appendChild(o);});
+sel.value=LESSONS.length-1;
+let L,ci=0,flipped=false,ans={};
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function renderCard(){
+  const c=L.cards[ci];
+  document.getElementById('fSide').textContent="Card "+(ci+1)+" of "+L.cards.length+" · tap to flip";
+  document.getElementById('fBody').innerHTML=flipped?'<div class="back"><b>'+esc(c.a)+'</b>'+esc(c.e)+'</div>':'<div class="front">'+esc(c.f)+'</div>';
+}
+function renderQuiz(){
+  ans={};
+  const box=document.getElementById('qList');box.innerHTML="";
+  L.quiz.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className="card q";
+    d.innerHTML='<div class="n">Question '+(qi+1)+'</div><p>'+esc(q.p)+'</p>';
+    q.o.forEach((t,oi)=>{
+      const b=document.createElement('button');b.className="opt";b.textContent=String.fromCharCode(97+oi)+") "+t;
+      b.onclick=()=>{if(d.dataset.done)return;d.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ans[qi]=oi;document.getElementById('qErr').textContent="";};
+      d.appendChild(b);
+    });
+    const ex=document.createElement('div');ex.className="exp hide";ex.textContent=q.e;d.appendChild(ex);
+    box.appendChild(d);
+  });
+  document.getElementById('wPrompt').textContent=L.w;
+  document.getElementById('wText').value="";
+  document.getElementById('result').classList.add('hide');
+  document.getElementById('check').classList.remove('hide');
+}
+function load(){L=LESSONS[sel.value];ci=0;flipped=false;renderCard();renderQuiz();}
+sel.onchange=load;
+document.getElementById('flash').onclick=()=>{flipped=!flipped;renderCard();};
+document.getElementById('prev').onclick=()=>{ci=(ci-1+L.cards.length)%L.cards.length;flipped=false;renderCard();};
+document.getElementById('next').onclick=()=>{ci=(ci+1)%L.cards.length;flipped=false;renderCard();};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  document.getElementById('cards').classList.toggle('hide',t.dataset.t!=='cards');
+  document.getElementById('quiz').classList.toggle('hide',t.dataset.t!=='quiz');
+});
+let report="";
+document.getElementById('check').onclick=()=>{
+  if(Object.keys(ans).length<L.quiz.length){document.getElementById('qErr').textContent="Answer all the questions first.";return;}
+  let s=0;const lines=[];
+  document.querySelectorAll('#qList .q').forEach((d,qi)=>{
+    d.dataset.done="1";const q=L.quiz[qi];const opts=d.querySelectorAll('.opt');
+    opts.forEach(x=>x.classList.remove('sel'));
+    opts[q.c].classList.add('right');
+    if(ans[qi]===q.c)s++;else opts[ans[qi]].classList.add('wrong');
+    d.querySelector('.exp').classList.remove('hide');
+    lines.push((qi+1)+" - "+opts[ans[qi]].textContent+(ans[qi]===q.c?" ✓":" ✗"));
+  });
+  document.getElementById('score').textContent="Your score: "+s+"/"+L.quiz.length;
+  const w=document.getElementById('wText').value.trim();
+  report="My quiz answers ("+L.date+" — "+L.title+"): "+s+"/"+L.quiz.length+"\n"+lines.join("\n")+(w?"\n\nMy text: "+w:"");
+  document.getElementById('check').classList.add('hide');
+  document.getElementById('result').classList.remove('hide');
+};
+document.getElementById('copy').onclick=async()=>{
+  const m=document.getElementById('copyMsg');
+  try{await navigator.clipboard.writeText(report);m.textContent="Copied! Now paste it in the chat with Claude.";}
+  catch(e){const t=document.createElement('textarea');t.value=report;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();m.textContent="Copied! Now paste it in the chat with Claude.";}
+};
+load();
+</script>
+</body>
+</html>
